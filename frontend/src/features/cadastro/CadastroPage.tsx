@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { productsService } from "../../services/products.service";
 import { employeesService } from "../../services/employees.service";
 import api from "../../lib/api";
-import { C, roleColors } from "../../lib/tokens";
+import { C, roleColors, tableStatusColors } from "../../lib/tokens";
 import {
   Badge,
   Btn,
@@ -1363,12 +1363,6 @@ function TablesTab({
     },
   });
 
-  const statusColors: Record<string, { bg: string; text: string }> = {
-    Available: { bg: "#dcfce7", text: "#16a34a" },
-    Occupied: { bg: "#fef9c3", text: "#a16207" },
-    BillRequested: { bg: "#fee2e2", text: "#dc2626" },
-  };
-
   return (
     <>
       <div
@@ -1416,7 +1410,7 @@ function TablesTab({
         }}
       >
         {filtered.map((t) => {
-          const sc = statusColors[t.status] ?? { bg: C.bg, text: C.textMid };
+          const sc = tableStatusColors[t.status] ?? { bg: C.bg, text: C.textMid, label: t.status };
           return (
             <Card
               key={t.id}
@@ -1439,7 +1433,7 @@ function TablesTab({
                   </div>
                 </div>
                 <Badge color={sc.bg} textColor={sc.text}>
-                  {t.status}
+                  {sc.label}
                 </Badge>
               </div>
               <div style={{ display: "flex", gap: 6 }}>
@@ -2555,7 +2549,7 @@ function UsersTab({
             </thead>
             <tbody>
               {filtered.map((u) => {
-                const rc = roleColors[u.role] ?? { bg: C.bg, text: C.textMid };
+                const rc = roleColors[u.role] ?? { bg: C.bg, text: C.textMid, label: u.role };
                 return (
                   <tr
                     key={u.id}
@@ -2601,7 +2595,7 @@ function UsersTab({
                     </td>
                     <td style={{ padding: "11px 16px" }}>
                       <Badge color={rc.bg} textColor={rc.text}>
-                        {u.role}
+                        {rc.label}
                       </Badge>
                     </td>
                     <td style={{ padding: "11px 16px" }}>

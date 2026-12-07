@@ -1,0 +1,67 @@
+# Sobe a aplicação (API + Frontend + PostgreSQL) em containers.
+#
+# Uso:
+#   1. cp .env.example .env   (e preencha POSTGRES_PASSWORD)
+#   2. docker network create pdv-network   (uma única vez — rede compartilhada com monitoramento/)
+#   3. docker compose up -d --build
+#
+# API fica em      http://localhost:5015
+# Frontend fica em  http://localhost:8080
+name: pdv-espetinho
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pdv_espetinho}
+      POSTGRES_USER: ${POSTGRES_USER:-pdv_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no arquivo .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pdv_app} -d ${POSTGRES_DB:-pdv_espetinho}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - pdv-network
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: src/PdvEspetinho.Api/Dockerfile
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=postgres;Database=${POSTGRES_DB:-pdv_espetinho};Username=${POSTGRES_USER:-pdv_app};Password=${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no arquivo .env}"
+      # Endpoint OTLP do Jaeger — ver monitoramento/docker-compose.yml. Se a stack de
+      # monitoramento não estiver no ar, o exporter só loga falha e a API continua normal.
+      Otel__Endpoint: "http://jaeger:4317"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-5015}:8080"
+    networks:
+      - pdv-network
+
+  web:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    networks:
+      - pdv-network
+
+volumes:
+  postgres-data:
+
+networks:
+  pdv-network:
+    external: true

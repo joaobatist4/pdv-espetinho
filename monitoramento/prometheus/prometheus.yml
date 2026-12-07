@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: pdv-espetinho-api
+    # Prometheus 3.x negocia nomes UTF-8 (com pontos) por padrão; forçamos o esquema
+    # clássico com underscore para bater com o padrão usual do PromQL (ex.:
+    # http_server_request_duration_seconds_count em vez de http.server.request.duration_seconds_count).
+    metric_name_escaping_scheme: underscores
+    static_configs:
+      - targets: ["api:8080"]

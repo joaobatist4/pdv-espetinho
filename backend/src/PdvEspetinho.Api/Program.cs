@@ -2,6 +2,10 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using OpenTelemetry.Exporter;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using PdvEspetinho.Application;
 using PdvEspetinho.Application.Common;
 using PdvEspetinho.Application.Common.Interfaces;
@@ -16,6 +20,22 @@ using PdvEspetinho.Infra.Services;
 using PdvEspetinho.QueryStack;
 
 var builder = WebApplication.CreateBuilder(args);
+
+const string ServiceName = "pdv-espetinho-api";
+var otlpEndpoint = new Uri(builder.Configuration["Otel:Endpoint"] ?? "http://localhost:4317");
+
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource.AddService(ServiceName))
+    .WithTracing(tracing => tracing
+        .AddSource("Npgsql")
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddOtlpExporter(o => o.Endpoint = otlpEndpoint))
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddRuntimeInstrumentation()
+        .AddPrometheusExporter());
 
 builder.Services.AddControllers()
     .AddJsonOptions(o =>
@@ -101,5 +121,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHub<KitchenHub>("/hubs/kitchen");
+app.MapPrometheusScrapingEndpoint();
 
 app.Run();

@@ -78,6 +78,12 @@ export default function OrdersPage() {
     },
   })
 
+  const resendKitchenTicket = useMutation({
+    mutationFn: (orderId: string) => ordersService.resendKitchenTicket(orderId),
+    onSuccess: () => showToast('🍳 Comandinha reenviada à cozinha!'),
+    onError: () => showToast('Não foi possível reenviar a comandinha.', 'warn'),
+  })
+
   const handleRowClick = async (id: string) => {
     const order = await ordersService.getById(id)
     setSelected(order)
@@ -245,6 +251,18 @@ export default function OrdersPage() {
                 </div>
               ))}
             </div>
+
+            {selected.status !== 'Cancelled' && selected.items.some((i) => i.goesToKitchen) && (
+              <Btn
+                variant="secondary"
+                onClick={() => resendKitchenTicket.mutate(selected.id)}
+                disabled={resendKitchenTicket.isPending}
+                icon={resendKitchenTicket.isPending ? undefined : '🍳'}
+                style={{ width: '100%', justifyContent: 'center' }}
+              >
+                {resendKitchenTicket.isPending ? 'Reenviando…' : 'Reenviar comandinha à cozinha'}
+              </Btn>
+            )}
 
             {selected.payments.length > 0 && (
               <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 14 }}>

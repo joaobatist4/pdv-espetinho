@@ -1,0 +1,58 @@
+# Stack de observabilidade (Grafana + Prometheus + Jaeger).
+#
+# Uso:
+#   1. docker network create pdv-network   (uma única vez — rede compartilhada com a aplicação)
+#   2. docker compose up -d
+#
+# Grafana:    http://localhost:3000  (login: admin / admin, troque no primeiro acesso)
+# Prometheus: http://localhost:9090
+# Jaeger UI:  http://localhost:16686
+name: pdv-monitoramento
+
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    restart: unless-stopped
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686" # UI + API de consulta (usada pelo datasource do Grafana)
+      - "4317:4317"   # OTLP gRPC — é para onde a API do PDV envia os traces
+      - "4318:4318"   # OTLP HTTP
+    networks:
+      - pdv-network
+
+  prometheus:
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - pdv-network
+
+  grafana:
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - jaeger
+    networks:
+      - pdv-network
+
+volumes:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  pdv-network:
+    external: true

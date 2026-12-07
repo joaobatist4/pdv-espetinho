@@ -60,4 +60,8 @@ export const ordersService = {
   printBill: async (orderId: string): Promise<void> => {
     await api.post(`/orders/${orderId}/print-bill`)
   },
+
+  resendKitchenTicket: async (orderId: string): Promise<void> => {
+    await api.post(`/orders/${orderId}/resend-kitchen-ticket`)
+  },
 }

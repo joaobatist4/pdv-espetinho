@@ -9,6 +9,7 @@ using PdvEspetinho.Application.Features.Orders.Commands.CloseOrder;
 using PdvEspetinho.Application.Features.Orders.Commands.CreateOrder;
 using PdvEspetinho.Application.Features.Orders.Commands.PrintBill;
 using PdvEspetinho.Application.Features.Orders.Commands.RemoveOrderItem;
+using PdvEspetinho.Application.Features.Orders.Commands.ResendKitchenTicket;
 using PdvEspetinho.QueryStack.Queries.Orders;
 
 namespace PdvEspetinho.Api.Controllers;
@@ -107,6 +108,16 @@ public class OrdersController(IMediator mediator, GetOpenOrdersQuery getOrdersQu
     public async Task<IActionResult> PrintBill(Guid id, CancellationToken ct)
     {
         var result = await mediator.Send(new PrintBillCommand(id), ct);
+        if (result.IsFailed)
+            return BadRequest(new { errors = result.Errors.Select(e => e.Message) });
+
+        return NoContent();
+    }
+
+    [HttpPost("{id:guid}/resend-kitchen-ticket")]
+    public async Task<IActionResult> ResendKitchenTicket(Guid id, CancellationToken ct)
+    {
+        var result = await mediator.Send(new ResendKitchenTicketCommand(id), ct);
         if (result.IsFailed)
             return BadRequest(new { errors = result.Errors.Select(e => e.Message) });
 

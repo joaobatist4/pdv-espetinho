@@ -20,11 +20,11 @@ export const C = {
   infoBg:    '#DBEAFE',
 } as const
 
-export const roleColors: Record<string, { bg: string; text: string }> = {
-  Admin:   { bg: '#EDE9FE', text: '#5B21B6' },
-  Manager: { bg: '#DBEAFE', text: '#1D4ED8' },
-  Waiter:  { bg: '#DCFCE7', text: '#15803D' },
-  Kitchen: { bg: '#FEF3C7', text: '#92400E' },
+export const roleColors: Record<string, { bg: string; text: string; label: string }> = {
+  Admin:   { bg: '#EDE9FE', text: '#5B21B6', label: 'Admin' },
+  Manager: { bg: '#DBEAFE', text: '#1D4ED8', label: 'Gerente' },
+  Waiter:  { bg: '#DCFCE7', text: '#15803D', label: 'Garçonete' },
+  Kitchen: { bg: '#FEF3C7', text: '#92400E', label: 'Cozinha' },
 }
 
 export const tableStatusColors: Record<string, { bg: string; text: string; label: string }> = {

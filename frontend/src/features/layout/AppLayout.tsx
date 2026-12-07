@@ -24,7 +24,7 @@ export default function AppLayout() {
   }
   const handleLogout = () => { logout(); navigate('/login') }
 
-  const rc = roleColors[user?.role ?? ''] ?? { bg: C.bg, text: C.textMid }
+  const rc = roleColors[user?.role ?? ''] ?? { bg: C.bg, text: C.textMid, label: user?.role ?? '' }
 
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
@@ -90,7 +90,7 @@ export default function AppLayout() {
               <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {user?.userName}
               </div>
-              <div style={{ fontSize: 11, color: 'rgba(255,255,255,.4)' }}>{user?.role}</div>
+              <div style={{ fontSize: 11, color: 'rgba(255,255,255,.4)' }}>{rc.label}</div>
             </div>
           </div>
           <button onClick={handleLogout} style={{
